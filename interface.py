@@ -1,6 +1,9 @@
 import customtkinter as ctk
-from tkinter import filedialog
+from tkinter import filedialog, messagebox
+from gerador_pdf import gerar_pdf
 from leitor_excel import ler_planilha
+import math
+from validadores import validar_data
 
 class Interface(ctk.CTk):
 
@@ -9,6 +12,7 @@ class Interface(ctk.CTk):
 
         self.configurar_janela()
         self.criar_componentes()
+
 
     def configurar_janela(self):
 
@@ -49,7 +53,6 @@ class Interface(ctk.CTk):
         self.entry_excel = ctk.CTkEntry(
             self.frame_formulario,
             width=450,
-            state="readonly"
         )
 
         self.button_excel = ctk.CTkButton(
@@ -103,7 +106,8 @@ class Interface(ctk.CTk):
             self.frame_botao,
             text="GERAR TICKETS",
             font=("Arial", 20, "bold"),
-            width=300
+            width=300,
+            command=self.gerar_tickets
         )
 
         self.button_gerartickets.pack()
@@ -120,24 +124,83 @@ class Interface(ctk.CTk):
 
         self.label_rodape.pack(anchor="w", padx=10, pady=3)
 
-def selecionar_arquivo(self):
+    def selecionar_arquivo(self):
+        caminho = filedialog.askopenfilename(
+            title="Selecione a planilha do Rancho",
+            filetypes=[
+                ("Arquivos Excel", "*.xlsx")]
+        )
 
-    caminho = filedialog.askopenfilename(
-        title="Selecione a planilha do Rancho",
-        filetypes=[
-            ("Arquivos Excel", "*.xlsx"),
-        ]
-    )
+        if caminho:
 
-    if caminho:
+            self.entry_excel.delete(0, "end")
+            self.entry_excel.insert(0, caminho)
 
-        self.entry_excel.delete(0, "end")
-        self.entry_excel.insert(0, caminho)
+            try:
+                self.df = ler_planilha(caminho)
 
-        df = ler_planilha(caminho)
+            except Exception as erro:
+                print(f"Erro ao ler a planilha: {erro}")    
 
-        print(df)
-    
+            else:
+                self.atualizar_resumo()
 
+    def atualizar_resumo(self):
+            
+            quantidade = len(self.df)
+
+            self.label_numcolab.configure(
+                text=f"Colaboradores encontrados: {quantidade}"
+            )
+
+            paginas = math.ceil(quantidade / 15)
+
+            self.label_numpag.configure(
+                text=f"Páginas a serem geradas: {paginas}"
+            )
+
+    def gerar_tickets(self):
+
+        if not hasattr(self, "df"):
+            messagebox.showerror(
+                "Erro",
+                "Selecione uma planilha."
+            )
+            return
+
+
+        data = self.entry_data.get()
+
+        if not validar_data(data):
+            messagebox.showerror(
+                "Erro",
+                "Informe uma data válida."
+            )
+            return
+
+
+        caminho = filedialog.asksaveasfilename(
+            title="Salvar tickets",
+            defaultextension=".pdf",
+            filetypes=[
+                ("Arquivo PDF", "*.pdf")
+            ],
+            initialfile="TicketsRancho.pdf"
+        )
+
+
+        if caminho:
+
+            gerar_pdf(
+                self.df.to_dict("records"),
+                data,
+                caminho
+            )
+
+
+            messagebox.showinfo(
+                "Sucesso",
+                "Tickets gerados com sucesso!"
+            )
 
     
