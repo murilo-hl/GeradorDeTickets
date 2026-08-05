@@ -3,7 +3,7 @@ from tkinter import filedialog, messagebox
 from gerador_pdf import gerar_pdf
 from leitor_excel import ler_planilha
 import math
-from validadores import validar_data
+from validadores import validar_planilha, validar_data
 
 class Interface(ctk.CTk):
 
@@ -73,11 +73,24 @@ class Interface(ctk.CTk):
             width=120
         )
 
+        self.label_frase = ctk.CTkLabel(
+            self.frame_formulario,
+            text="Mensagem do ticket:",
+            font=("Arial", 16)
+        )
+
+        self.entry_frase = ctk.CTkEntry(
+            self.frame_formulario,
+            width=450
+        )
+
         self.label_excel.grid(row=0, column=0, sticky="w", padx=5, pady=5)
         self.entry_excel.grid(row=1, column=0, sticky="w", padx=5, pady=5)
         self.button_excel.grid(row=1, column=1, sticky="w", padx=5, pady=5)
         self.label_data.grid(row=2, column=0, sticky="w", padx=5, pady=5)
         self.entry_data.grid(row=3, column=0, sticky="w", padx=5, pady=5)
+        self.label_frase.grid(row=4, column=0, sticky="w", padx=5, pady=5)
+        self.entry_frase.grid(row=5, column=0, sticky="w", padx=5, pady=5)  
 
     def criar_resumo(self):
         self.frame_resumo = ctk.CTkFrame(self)
@@ -118,7 +131,7 @@ class Interface(ctk.CTk):
 
         self.label_rodape = ctk.CTkLabel(
             self.frame_rodape,
-            text="Programa RH-Inteligente | V 1.0",
+            text="Programa RH-Inteligente | V 0.1.0",
             font=("Arial", 12)
         )
 
@@ -161,46 +174,108 @@ class Interface(ctk.CTk):
 
     def gerar_tickets(self):
 
+        #verifica a frase 
+
+        frase = self.entry_frase.get().strip()
+
+        if not frase:
+            frase = "Você faz a diferença!"
+
+        # Verifica se existe planilha carregada
+
         if not hasattr(self, "df"):
-            messagebox.showerror(
-                "Erro",
-                "Selecione uma planilha."
+
+            messagebox.showwarning(
+                "Atenção",
+                "Selecione uma planilha antes de gerar os tickets."
             )
+
             return
 
+
+        # Verifica data
 
         data = self.entry_data.get()
 
-        if not validar_data(data):
-            messagebox.showerror(
-                "Erro",
-                "Informe uma data válida."
+        valido, mensagem = validar_data(data)
+
+
+        if not valido:
+
+            messagebox.showwarning(
+                "Data inválida",
+                mensagem
             )
+
             return
 
 
+        # Verifica planilha
+
+        valido, mensagem = validar_planilha(self.df)
+
+
+        if not valido:
+
+            messagebox.showwarning(
+                "Planilha inválida",
+                mensagem
+            )
+
+            return
+
+
+        # Escolher local para salvar
+
         caminho = filedialog.asksaveasfilename(
+
             title="Salvar tickets",
+
             defaultextension=".pdf",
+
             filetypes=[
                 ("Arquivo PDF", "*.pdf")
             ],
+
             initialfile="TicketsRancho.pdf"
+
         )
 
 
-        if caminho:
-
-            gerar_pdf(
-                self.df.to_dict("records"),
-                data,
-                caminho
-            )
+        if not caminho:
+            return
 
 
-            messagebox.showinfo(
-                "Sucesso",
-                "Tickets gerados com sucesso!"
-            )
+        # Gerar PDF
+        if "Setor" in self.df.columns:
+            coluna_info = "Setor"
+        else:
+            coluna_info = "Gestor"
+
+        gerar_pdf(
+            self.df.to_dict("records"),
+            data,
+            caminho,
+            coluna_info,
+            frase
+        )
+
+
+        # Resultado
+
+        colaboradores = len(self.df)
+
+        paginas = (colaboradores + 14) // 15
+
+
+        messagebox.showinfo(
+
+            "Sucesso",
+
+            f"Tickets gerados com sucesso!\n\n"
+            f"Colaboradores: {colaboradores}\n"
+            f"Páginas geradas: {paginas}"
+
+        )
 
     

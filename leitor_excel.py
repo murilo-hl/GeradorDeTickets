@@ -18,25 +18,27 @@ def ler_planilha(caminho):
             "A primeira coluna da planilha deve ser 'Nome'."
         )
 
-    if df.columns[1] != "Setor":
+    if df.columns[1] not in ["Setor", "Gestor"]:
         raise Exception(
-            "A segunda coluna da planilha deve ser 'Setor'."
+            "A segunda coluna da planilha deve ser 'Setor' ou 'Gestor'."
         )
 
 
     # Mantém apenas as colunas necessárias
-    df = df[["Nome", "Setor"]]
+    coluna_info = df.columns[1]
+
+    df = df[["Nome", coluna_info]]
 
 
     # Limpeza dos dados
-    df["Nome"] = df["Nome"].astype(str).str.strip()
-    df["Setor"] = df["Setor"].astype(str).str.strip()
+    df["Nome"] = df["Nome"].fillna("").astype(str).str.strip()
+    df[coluna_info] = df[coluna_info].astype(str).str.strip()
 
 
     # Remove linhas inválidas
     df = df[
-        (df["Nome"] != "") &
-        (df["Setor"] != "")
+        (df["Nome"] != "") |
+        (df[coluna_info] != "")
     ]
 
 

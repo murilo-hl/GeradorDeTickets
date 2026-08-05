@@ -6,7 +6,7 @@ from utilitarios import limitar_texto
 
 
 
-def gerar_pdf(colaboradores, data_limite, caminho):
+def gerar_pdf(colaboradores, data, caminho, coluna_info, frase):
 
     # Configuração da página
     largura_pagina, altura_pagina = landscape(A4)
@@ -47,7 +47,9 @@ def gerar_pdf(colaboradores, data_limite, caminho):
             largura_ticket,
             altura_ticket,
             colaborador,
-            data_limite
+            coluna_info,
+            data,
+            frase
         )
 
 
@@ -67,10 +69,12 @@ def desenhar_ticket(
         pdf,
         x,
         y,
-        largura,
-        altura,
+        largura_ticket,
+        altura_ticket,
         colaborador,
-        data_limite
+        coluna_info,
+        data,
+        frase
 ):
 
 
@@ -79,8 +83,8 @@ def desenhar_ticket(
     pdf.rect(
         x,
         y,
-        largura,
-        altura
+        largura_ticket,
+        altura_ticket
     )
 
 
@@ -93,8 +97,8 @@ def desenhar_ticket(
 
 
     pdf.drawCentredString(
-        x + largura / 2,
-        y + altura - 20,
+        x + largura_ticket / 2,
+        y + altura_ticket - 20,
         TITULO
     )
 
@@ -109,7 +113,7 @@ def desenhar_ticket(
 
     pdf.drawString(
         x + 10,
-        y + altura - 40,
+        y + altura_ticket - 40,
         EMPRESA
     )
 
@@ -122,28 +126,39 @@ def desenhar_ticket(
     )
 
 
-    setor = limitar_texto(
-        colaborador["Setor"],
+    info = limitar_texto(
+        colaborador[coluna_info],
         MAX_SETOR
     )
 
 
     pdf.drawString(
         x + 10,
-        y + altura - 60,
+        y + altura_ticket - 60,
         f"Nome: {nome}"
     )
 
 
     pdf.drawString(
         x + 10,
-        y + altura - 75,
-        f"Setor: {setor}"
+        y + altura_ticket - 75,
+        f"{coluna_info}: {info}"
     )
 
 
     pdf.drawString(
         x + 10,
-        y + altura - 90,
-        f"Retirada até: {data_limite}"
+        y + altura_ticket - 90,
+        f"Retirada até: {data}"
+    )
+
+    pdf.setFont(
+    "Helvetica-Oblique",
+    10
+    )
+
+    pdf.drawCentredString(
+        x + largura_ticket / 2,
+        y + altura_ticket - 110,
+        frase
     )
