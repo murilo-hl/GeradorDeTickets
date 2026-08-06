@@ -23,8 +23,15 @@ leitor_excel.py
 
 gerador_pdf.py
 
-utils.py
+config.py
+
+validadores.py
+
+utilitarios.py
+
+requirements.txt
 
 ## Status
 
-🚧 Em desenvolvimento
+Primeira versão lançada!
+- A ferramenta já está fazendo geração de tickets conforme era o seu objetivo! Seguem necessárias alguns aprimoramentos, os quais serão feitos nos próximos dias.
