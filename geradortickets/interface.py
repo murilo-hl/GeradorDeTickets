@@ -1,16 +1,17 @@
 import customtkinter as ctk
 from tkinter import filedialog, messagebox
-from gerador_pdf import gerar_pdf
-from leitor_excel import ler_planilha
+from .gerador_pdf import gerar_pdf
+from .leitor_excel import ler_planilha
 import math
-from validadores import validar_planilha, validar_data
+from .validadores import validar_planilha, validar_data
+from base import TelaBase, criar_secao
+from ajuda import COR_PADRAO, criar_botao_ajuda
 
-class Interface(ctk.CTk):
+COR_MODULO = "#3b82f6"
 
-    def __init__(self):
-        super().__init__()
-
-        self.configurar_janela()
+class Interface(TelaBase):
+    def __init__(self, master, controller):
+        super().__init__(master, controller, titulo="Gerador de Tickets Rancho", cor_destaque=COR_MODULO)
         self.criar_componentes()
 
 
